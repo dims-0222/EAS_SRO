@@ -1,0 +1,29 @@
+<launch>
+
+    <!-- Navigation: Map Server, AMCL, dan Move Base -->
+    <include file="$(find eas_5022231182)/launch/navigation.launch"/>
+
+    <!-- Safety Monitor -->
+    <node pkg="eas_5022231182"
+          type="safety_monitor.py"
+          name="safety_monitor"
+          output="screen"/>
+
+    <!-- Mission Manager -->
+    <node pkg="eas_5022231182"
+          type="mission_manager.py"
+          name="mission_manager"
+          output="screen">
+
+        <rosparam command="load"
+                  file="$(find eas_5022231182)/config/patrol_points.yaml"/>
+
+    </node>
+
+    <!-- Path Metrics -->
+    <node pkg="eas_5022231182"
+          type="path_metrics.py"
+          name="path_metrics"
+          output="screen"/>
+
+</launch>

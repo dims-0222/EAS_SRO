@@ -1,0 +1,24 @@
+frame_id: "map"
+
+patrol_points:
+  - name: "P1_Start"
+    x: -4.282
+    y: 2.412
+    yaw: -0.461
+
+  - name: "P2"
+    x: 3.055
+    y: 4.246
+    yaw: -0.271
+
+  - name: "P3"
+    x: 6.512
+    y: 3.862
+    yaw: -1.458
+
+  - name: "P4"
+    x: 5.914
+    y: -2.405
+    yaw: -1.602
+
+return_to_start: true

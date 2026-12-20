@@ -1,0 +1,24 @@
+<launch>
+    <arg name="map_file" default="$(env HOME)/eas_sro/maps/map.yaml"/>
+    <arg name="model" default="burger"/>
+
+    <!-- Robot TF -->
+    <node pkg="robot_state_publisher"
+      type="robot_state_publisher"
+      name="eas_robot_state_publisher"
+      output="screen"/>
+
+    <!-- Map Server -->
+    <node pkg="map_server"
+          type="map_server"
+          name="map_server"
+          args="$(arg map_file)"/>
+
+    <!-- AMCL Localization -->
+    <include file="$(find turtlebot3_navigation)/launch/amcl.launch"/>
+
+    <!-- Move Base Navigation -->
+    <include file="$(find turtlebot3_navigation)/launch/move_base.launch">
+        <arg name="model" value="$(arg model)"/>
+    </include>
+</launch>
