@@ -3,7 +3,9 @@
 
 Repository ini berisi dokumentasi, konfigurasi, source code, dan hasil eksperimen Evaluasi Akhir Semester (EAS) mata kuliah Sistem Robot Otonom.
 
-Proyek ini menggunakan TurtleBot3 Burger pada lingkungan simulasi Gazebo dengan ROS 1 Noetic. Tujuan akhirnya adalah mengembangkan sistem robot patroli otonom yang mampu melakukan pemetaan lingkungan, lokalisasi, navigasi, serta menjalankan misi patroli secara berurutan.
+Proyek ini mengembangkan sistem Robot Patroli Otonom menggunakan TurtleBot3 Burger pada lingkungan simulasi Gazebo dengan ROS 1 Noetic. Sistem dirancang agar robot mampu melakukan pemetaan lingkungan, lokalisasi, navigasi, pemantauan keselamatan, dan menjalankan misi patroli secara otomatis.
+
+---
 
 ## 1. Lingkungan Pengembangan
 
@@ -14,122 +16,54 @@ Proyek ini menggunakan TurtleBot3 Burger pada lingkungan simulasi Gazebo dengan 
 | Robot | TurtleBot3 Burger |
 | Simulator | Gazebo |
 | SLAM | GMapping |
-| Navigation | AMCL dan Move Base |
+| Localization | AMCL |
+| Navigation | Move Base |
+| Path Planning | Global Planner dan DWA Local Planner |
 | World | turtlebot3_house |
-
-## 2. Fitur dan Tahapan Proyek
-
-Proyek dikembangkan melalui beberapa tahapan:
-
-1. **Arsitektur Sistem:** Perancangan sistem Sense–Think–Act dan komunikasi antarnode ROS.
-2. **Implementasi Perangkat Lunak:** Pengembangan package ROS khusus untuk mengelola misi patroli.
-3. **Pemetaan Lingkungan:** Pembuatan peta menggunakan GMapping dan sensor LiDAR.
-4. **Navigasi dan Patroli Otonom:** Pengembangan sistem navigasi untuk mengunjungi titik-titik patroli dan kembali ke titik awal.
-5. **Analisis Pose dan Transformasi:** Pengolahan data odometri, pose, dan transformasi koordinat.
-
-Status implementasi setiap tahapan akan diperbarui seiring perkembangan proyek.
-
-## 3. Hasil Pemetaan (SLAM)
-
-Pemetaan dilakukan pada lingkungan simulasi `turtlebot3_house` menggunakan algoritma GMapping.
-
-Parameter peta:
-- Resolution: 0.05 meter/pixel.
-- Width: 384 cells.
-- Height: 384 cells.
-- Ukuran grid: 19.2 × 19.2 meter.
-- Map format: Occupancy Grid.
-
-### Dokumentasi Gazebo
-
-![Gazebo Simulation](gazeboss.png)
-
-### Dokumentasi RViz
-
-![RViz SLAM](srivss.png)
-
-### File Hasil Pemetaan
-
-| File | Keterangan |
-|---|---|
-| `map.pgm` | Representasi visual peta hasil SLAM |
-| `map.yaml` | Metadata dan konfigurasi peta |
-| `mapping.bag` | Rekaman data eksperimen pemetaan |
-
-## 4. Struktur Repository
-
-```text
-EAS_SRO/
-├── README.md
-├── gazeboss.png
-├── srivss.png
-├── map.pgm
-├── map.yaml
-├── mapping.bag
-└── eas_<NRP>/
-    ├── launch/
-    ├── src/
-    ├── msg/
-    ├── srv/
-    ├── config/
-    ├── CMakeLists.txt
-    └── package.xml
-```
-
-## 5. Menjalankan Simulasi
-
-Atur model TurtleBot3:
-
-```bash
-export TURTLEBOT3_MODEL=burger
-```
-
-Jalankan Gazebo:
-
-```bash
-roslaunch turtlebot3_gazebo turtlebot3_house.launch
-```
-
-Jalankan SLAM GMapping pada terminal lain:
-
-```bash
-roslaunch turtlebot3_slam turtlebot3_slam.launch slam_methods:=gmapping
-```
-
-Jalankan teleoperation untuk proses pemetaan:
-
-```bash
-rosrun turtlebot3_teleop turtlebot3_teleop_key
-```
-
-Simpan peta:
-
-```bash
-rosrun map_server map_saver -f map
-```
-
-## 6. Pengembangan Package
-
-Package `eas_<NRP>` dirancang untuk mengintegrasikan beberapa node khusus, yaitu:
-
-- `mission_manager`: Mengatur urutan misi patroli dan mengirimkan navigation goal melalui actionlib.
-- `safety_monitor`: Memantau data LiDAR dari `/scan` dan mendeteksi kondisi penghalang.
-- `metrics_monitor`: Mengumpulkan informasi dan metrik selama pelaksanaan misi.
-
-Package juga mencakup custom message, custom service, konfigurasi titik patroli, dan launch file untuk menjalankan sistem.
-
-**Catatan:** Fitur dan source code akan didokumentasikan sesuai implementasi dan hasil pengujian aktual.
-
-## 7. Informasi Pengumpulan
-
-- Repository: EAS_SRO
-- Platform: ROS 1 Noetic
-- Robot: TurtleBot3 Burger
-- Mata Kuliah: Sistem Robot Otonom
-
-## 8. Penggunaan AI
-
-AI digunakan sebagai alat bantu dalam proses pembelajaran, penyusunan dokumentasi, dan pengembangan kode. Seluruh implementasi dan pengujian sistem dilakukan serta diverifikasi oleh mahasiswa.
+| Programming Language | Python 3 |
 
 ---
-**Evaluasi Akhir Semester — Sistem Robot Otonom**
+
+## 2. Arsitektur Sistem
+
+Sistem menggunakan konsep **Sense–Think–Act**.
+
+### Sense
+Robot menerima informasi lingkungan melalui:
+- LiDAR (`/scan`) untuk mendeteksi objek dan penghalang.
+- Odometri (`/odom`) untuk memperoleh estimasi pergerakan robot.
+- AMCL (`/amcl_pose`) untuk memperoleh estimasi posisi robot pada peta.
+- Transformasi koordinat melalui `/tf` dan `/tf_static`.
+
+### Think
+Informasi sensor diproses oleh beberapa komponen:
+- AMCL untuk lokalisasi robot.
+- Move Base untuk perencanaan dan eksekusi navigasi.
+- Mission Manager untuk mengatur urutan waypoint patroli.
+- Safety Monitor untuk memantau jarak penghalang.
+- Path Metrics untuk mengumpulkan informasi perjalanan robot.
+
+### Act
+Robot menerima perintah kecepatan melalui `/cmd_vel` untuk bergerak menuju titik patroli yang telah ditentukan.
+
+---
+
+## 3. Implementasi Perangkat Lunak
+
+Package ROS yang dikembangkan:
+
+`eas_5022231182`
+
+Package ini memiliki tiga node utama.
+
+| Node | Fungsi |
+|---|---|
+| `mission_manager.py` | Mengatur urutan waypoint, mengirim navigation goal melalui actionlib, serta menyediakan layanan mulai dan berhenti patroli. |
+| `safety_monitor.py` | Memantau data LiDAR dari `/scan`, menghitung jarak penghalang terdekat, dan menerbitkan status keselamatan. |
+| `path_metrics.py` | Mengumpulkan metrik perjalanan berdasarkan data odometri. |
+
+### Custom Message
+
+`ObstacleStatus.msg`
+
+```text
